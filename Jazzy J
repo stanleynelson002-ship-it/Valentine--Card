@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine for Jasmine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Page 1: Greeting -->
+  <section id="page1" class="page" aria-hidden="false" tabindex="-1">
+    <div class="card center">
+      <h1 class="big">Happy valentines day bubby</h1>
+      <p class="lead">A small surprise — ready?</p>
+      <div class="actions">
+        <button id="toQ" class="btn primary large" aria-label="Go to question">Open</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page 2: Question with dodging No -->
+  <section id="page2" class="page hidden" aria-hidden="true" tabindex="-1">
+    <div class="card center">
+      <h2 class="question">Jasmine, would you be my Valentine?</h2>
+      <p class="lead">Choose wisely 💘</p>
+
+      <div id="choices" class="choices" aria-hidden="false">
+        <button id="yesBtn" class="btn primary large" aria-label="Yes, I will be your Valentine">Yes 💖</button>
+        <button id="noBtn" class="btn large" aria-label="No">No 😅</button>
+      </div>
+
+      <p class="hint">Try to click "No" if you dare…</p>
+    </div>
+  </section>
+
+  <!-- Page 3: Letter -->
+  <section id="page3" class="page hidden" aria-hidden="true" tabindex="-1">
+    <div class="card center">
+      <h2 class="card-title">Happy Valentine’s Day, Jasmine ❤️</h2>
+
+      <div class="letter">
+        <p>You somehow manage to be beautiful, funny, and amazing all at once—and still put up with me, which honestly deserves an award. You make my days brighter, my laughs louder, and my life way better just by being you. Thank you for all the love, patience, and chaos you bring into my world. I’m really lucky to have you… and I promise to keep loving you even when you steal my food</p>
+      </div>
+
+      <div class="actions">
+        <button id="celebrateBtn" class="btn primary">Celebrate 🎉</button>
+        <button id="restart" class="btn">Back to start</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
+:root{
+  --bg1:#fff0f4;
+  --bg2:#ffdce6;
+  --card:#ffffff;
+  --accent:#ff4d7e;
+  --muted:#6b6b6b;
+  --max-width:900px;
+  --radius:18px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  background: linear-gradient(135deg,var(--bg1),var(--bg2));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px;
+  color:#321a24;
+  min-height:100vh;
+}
+
+/* Page container */
+.page{width:100%;max-width:var(--max-width);display:flex;align-items:center;justify-content:center}
+.hidden{display:none}
+
+/* Card */
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,0.96), var(--card));
+  border-radius:var(--radius);
+  padding:36px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.12);
+  width:100%;
+  max-width:720px;
+  position:relative;
+}
+
+/* Center content */
+.center{ text-align:center; }
+
+/* Typography */
+.big{ font-family: "Lora", serif; font-size: clamp(2rem, 5vw, 3rem); margin:0 0 8px 0; color:#5b1f2a }
+.question{ font-family:"Lora", serif; font-size: clamp(1.6rem, 4vw, 2.2rem); margin:0 0 6px 0; color:#5b1f2a }
+.lead{ margin:0 0 18px 0; color:var(--muted) }
+.card-title{ font-family:"Lora", serif; margin:0 0 12px 0; font-size:1.4rem }
+
+/* Buttons */
+.actions{ display:flex; gap:12px; justify-content:center; margin-top:18px; flex-wrap:wrap }
+.btn{
+  background:transparent;border:1px solid rgba(0,0,0,0.06);
+  padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:700;
+  transition: transform .12s ease, box-shadow .12s ease;
+  user-select:none;
+}
+.btn:hover{ transform: translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.08) }
+.btn.primary{
+  background: linear-gradient(90deg,var(--accent),#ff7aa2);
+  color:white;border:0;
+  box-shadow: 0 10px 28px rgba(255,77,126,0.14);
+}
+.large{ padding:14px 22px; font-size:1.05rem; border-radius:14px }
+
+/* Choices area so No button can be positioned inside */
+.choices{ position:relative; height:110px; display:flex; align-items:center; justify-content:center; gap:16px }
+
+/* No button positioned absolute initially inside choices */
+#noBtn{
+  position:absolute;
+  right:40%;
+  top:20px;
+  transition: transform 150ms ease;
+}
+
+/* letter */
+.letter{ text-align:left; line-height:1.6; color:#3b2b2b; margin:12px 0 0 0 }
+
+/* small hint */
+.hint{ margin-top:12px; color:var(--muted); font-size:0.95rem }
+
+/* Responsive */
+@media (max-width:520px){
+  .choices{ height:140px }
+  #noBtn{ position:static; transform:translateY(8px) }
+  .card{ padding:22px; border-radius:12px }
+}
+// Page navigation, dodging No button, confetti, small accessibility tweaks
+document.addEventListener('DOMContentLoaded', () => {
+  // Pages
+  const page1 = document.getElementById('page1');
+  const page2 = document.getElementById('page2');
+  const page3 = document.getElementById('page3');
+
+  // Controls
+  const toQ = document.getElementById('toQ');
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const choices = document.getElementById('choices');
+  const celebrateBtn = document.getElementById('celebrateBtn');
+  const restart = document.getElementById('restart');
+
+  // Navigation helpers
+  function showPage(showEl, hideEls = []) {
+    hideEls.forEach(e => {
+      e.classList.add('hidden');
+      e.setAttribute('aria-hidden', 'true');
+    });
+    showEl.classList.remove('hidden');
+    showEl.setAttribute('aria-hidden', 'false');
+    // focus first focusable element for screen readers
+    const focusable = showEl.querySelector('button, [tabindex]');
+    if (focusable) focusable.focus({ preventScroll: true });
+  }
+
+  // Page transitions
+  toQ.addEventListener('click', () => {
+    showPage(page2, [page1, page3]);
+  });
+
+  yesBtn.addEventListener('click', () => {
+    showPage(page3, [page1, page2]);
+    runConfetti(40);
+  });
+
+  restart.addEventListener('click', () => {
+    // reset noBtn position
+    noBtn.style.transform = '';
+    showPage(page1, [page2, page3]);
+  });
+
+  // Dodging No button behavior
+  function moveNoButton() {
+    const parentRect = choices.getBoundingClientRect();
+    const yesRect = yesBtn.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const padding = 8;
+    const maxAttempts = 20;
+    let attempt = 0;
+    let placed = false;
+
+    while (!placed && attempt < maxAttempts) {
+      attempt++;
+      const x = Math.random() * (parentRect.width - btnRect.width - padding * 2) + padding;
+      const y = Math.random() * (parentRect.height - btnRect.height - padding * 2) + padding;
+
+      const candidateRect = {
+        left: parentRect.left + x,
+        top: parentRect.top + y,
+        right: parentRect.left + x + btnRect.width,
+        bottom: parentRect.top + y + btnRect.height
+      };
+
+      // avoid overlapping Yes button
+      const overlap = !(candidateRect.right < yesRect.left || candidateRect.left > yesRect.right ||
+                        candidateRect.bottom < yesRect.top || candidateRect.top > yesRect.bottom);
+
+      if (!overlap) {
+        // compute relative translation from current position
+        const relX = x - (btnRect.left - parentRect.left);
+        const relY = y - (btnRect.top - parentRect.top);
+        noBtn.style.transform = `translate(${relX}px, ${relY}px)`;
+        placed = true;
+      }
+    }
+
+    if (!placed) {
+      // fallback nudge
+      const dx = (Math.random() > 0.5 ? 1 : -1) * 80;
+      const dy = (Math.random() > 0.5 ? 1 : -1) * 28;
+      noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+  }
+
+  // move on mouseenter, focus, touchstart
+  noBtn.addEventListener('mouseenter', moveNoButton);
+  noBtn.addEventListener('focus', moveNoButton);
+  noBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    moveNoButton();
+  }, { passive: false });
+
+  // if clicked somehow, playful feedback
+  noBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const original = noBtn.textContent;
+    noBtn.textContent = 'Haha no 😅';
+    setTimeout(() => noBtn.textContent = original, 800);
+    moveNoButton();
+  });
+
+  // small confetti generator (DOM particles)
+  function runConfetti(count = 24) {
+    const colors = ['#ff6b8a','#ffb3c6','#ffd1de','#ff4d7e','#ffc3d9'];
+    const root = document.createElement('div');
+    root.style.position = 'fixed';
+    root.style.left = '0';
+    root.style.top = '0';
+    root.style.width = '100%';
+    root.style.height = '100%';
+    root.style.pointerEvents = 'none';
+    root.style.overflow = 'visible';
+    document.body.appendChild(root);
+
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      const size = Math.random() * 18 + 8;
+      el.style.width = el.style.height = size + 'px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.position = 'absolute';
+      el.style.left = (50 + (Math.random() - 0.5) * 80) + '%';
+      el.style.top = (20 + Math.random() * 20) + '%';
+      el.style.borderRadius = Math.random() > 0.6 ? '50%' : '22%';
+      el.style.transform = `translate3d(-50%,-50%,0) rotate(${Math.random() * 360}deg)`;
+      el.style.opacity = '0.95';
+      el.style.filter = 'drop-shadow(0 6px 12px rgba(0,0,0,0.12))';
+      root.appendChild(el);
+
+      const dx = (Math.random() - 0.5) * 600;
+      const dy = 600 + Math.random() * 400;
+      const rot = (Math.random() - 0.5) * 720;
+
+      el.animate([
+        { transform: el.style.transform + ' translateY(0) rotate(0deg)', opacity: 1 },
+        { transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg)`, opacity: 0.05 }
+      ], { duration: 1200 + Math.random() * 900, easing: 'cubic-bezier(.2,.8,.2,1)' });
+
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    setTimeout(() => root.remove(), 3200);
+  }
+
+  // Celebrate button on page3
+  celebrateBtn.addEventListener('click', () => runConfetti(48));
+
+  // Accessibility: Enter on yes triggers it
+  yesBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      yesBtn.click();
+    }
+  });
+
+});
+```markdown
+# Lana Valentine — Quick instructions
+
+Files included:
+- index.html
+- styles.css
+- script.js
+
+Preview locally
+1. Create a folder (name: lana-valentine).
+2. Save the three files into that folder with the exact filenames above.
+3. Open `index.html` in your browser to test.
+
+Get a public link instantly (Netlify Drop)
+1. Go to https://app.netlify.com/drop
+2. Drag the entire folder (lana-valentine) onto the page, or compress (zip) the folder and drop the ZIP.
+3. Netlify publishes immediately and shows a generated URL (e.g. https://friendly-name-12345.netlify.app).
+4. Click that URL to test and copy it to email your girlfriend.
+
+Publish with GitHub Pages (web UI)
+1. Sign in to GitHub and create a new repository (e.g., `lana-valentine`).
+2. Upload the three files via Add file → Upload files.
+3. In repository Settings → Pages, set Branch to `main` (or the branch you used) and Folder `/ (root)`.
+4. GitHub Pages will publish at: https://<your-username>.github.io/<repo-name>/
+
+Notes
+- Make sure `index.html` is at the root of the folder (not inside a nested folder).
+- If you include large media files (MP3s, big images), Netlify Drop might fail; remove or host large files separately.
+- If you want a YouTube or Spotify music embed on page 3, tell me and I’ll provide the updated files.
+```
